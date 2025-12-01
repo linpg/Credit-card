@@ -247,6 +247,45 @@
             setInterval(checkForeignBuys, 5000);
         };
 
+        // 🔊 聲音控制變數
+let soundEnabled = localStorage.getItem('soundEnabled') !== 'false';
+
+window.onload = () => {
+    renderPortfolio();
+    scanMarket();
+    setInterval(updatePortfolioPrices, 30000);
+    setInterval(checkForeignBuys, 5000);
+    updateSoundUI(); // 初始化聲音狀態
+};
+
+// 🔊 切換聲音開關
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem('soundEnabled', soundEnabled);
+    updateSoundUI();
+}
+
+// 🔊 更新聲音按鈕 UI
+function updateSoundUI() {
+    const btn = document.getElementById('soundBtn');
+    const icon = document.getElementById('soundIcon');
+    const status = document.getElementById('soundStatus');
+    
+    if (soundEnabled) {
+        icon.textContent = '🔊';
+        status.textContent = '開啟';
+        status.className = 'text-xs bg-green-600 px-2 py-0.5 rounded ml-1';
+        btn.classList.remove('bg-red-800', 'border-red-600');
+        btn.classList.add('bg-slate-800', 'border-slate-600');
+    } else {
+        icon.textContent = '🔇';
+        status.textContent = '關閉';
+        status.className = 'text-xs bg-red-600 px-2 py-0.5 rounded ml-1';
+        btn.classList.remove('bg-slate-800', 'border-slate-600');
+        btn.classList.add('bg-red-800', 'border-red-600');
+    }
+}
+
         // 🔄 監控模式切換
         function switchMode(mode) {
             currentMode = mode;
@@ -393,7 +432,9 @@
             document.getElementById('alertPrice').innerText = price;
             document.getElementById('alertDesc').innerText = desc;
             modal.classList.remove('hidden');
-            try { document.getElementById('alertSound').play(); } catch(e){}
+            if (soundEnabled) {
+    try { document.getElementById('alertSound').play(); } catch(e){}
+}
             setTimeout(() => { modal.classList.add('hidden'); }, 5000);
         }
         function closeAlert() { document.getElementById('bigOrderAlert').classList.add('hidden'); }
