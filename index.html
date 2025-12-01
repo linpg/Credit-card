@@ -39,6 +39,14 @@
 </head>
 <body class="p-4 md:p-8 relative">
 
+    <!-- 聲音控制按鈕 -->
+    <div id="soundToggle" class="fixed top-4 right-4 z-50">
+        <button id="soundBtn" onclick="toggleSound()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 shadow-lg">
+            <span id="soundIcon">🔊</span> 聲音
+            <span id="soundStatus" class="text-xs bg-green-600 px-2 py-0.5 rounded ml-1">開啟</span>
+        </button>
+    </div>
+
     <!-- Modal -->
     <div id="addPortfolioModal" class="fixed inset-0 z-50 hidden flex items-center justify-center modal-overlay">
         <div class="bg-slate-800 rounded-lg border border-slate-600 p-6 w-full max-w-sm shadow-2xl">
@@ -239,52 +247,45 @@
         let currentMode = 'foreign';  // foreign / strength / volume
         let currentCategory = 'all';
         let marketData = []; // 快取市場資料
+        
+        // 🔊 聲音控制變數
+        let soundEnabled = localStorage.getItem('soundEnabled') !== 'false';
 
         window.onload = () => {
             renderPortfolio();
             scanMarket();
             setInterval(updatePortfolioPrices, 30000);
             setInterval(checkForeignBuys, 5000);
+            updateSoundUI(); // 初始化聲音狀態
         };
 
-        // 🔊 聲音控制變數
-let soundEnabled = localStorage.getItem('soundEnabled') !== 'false';
+        // 🔊 切換聲音開關
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            localStorage.setItem('soundEnabled', soundEnabled);
+            updateSoundUI();
+        }
 
-window.onload = () => {
-    renderPortfolio();
-    scanMarket();
-    setInterval(updatePortfolioPrices, 30000);
-    setInterval(checkForeignBuys, 5000);
-    updateSoundUI(); // 初始化聲音狀態
-};
-
-// 🔊 切換聲音開關
-function toggleSound() {
-    soundEnabled = !soundEnabled;
-    localStorage.setItem('soundEnabled', soundEnabled);
-    updateSoundUI();
-}
-
-// 🔊 更新聲音按鈕 UI
-function updateSoundUI() {
-    const btn = document.getElementById('soundBtn');
-    const icon = document.getElementById('soundIcon');
-    const status = document.getElementById('soundStatus');
-    
-    if (soundEnabled) {
-        icon.textContent = '🔊';
-        status.textContent = '開啟';
-        status.className = 'text-xs bg-green-600 px-2 py-0.5 rounded ml-1';
-        btn.classList.remove('bg-red-800', 'border-red-600');
-        btn.classList.add('bg-slate-800', 'border-slate-600');
-    } else {
-        icon.textContent = '🔇';
-        status.textContent = '關閉';
-        status.className = 'text-xs bg-red-600 px-2 py-0.5 rounded ml-1';
-        btn.classList.remove('bg-slate-800', 'border-slate-600');
-        btn.classList.add('bg-red-800', 'border-red-600');
-    }
-}
+        // 🔊 更新聲音按鈕 UI
+        function updateSoundUI() {
+            const btn = document.getElementById('soundBtn');
+            const icon = document.getElementById('soundIcon');
+            const status = document.getElementById('soundStatus');
+            
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                status.textContent = '開啟';
+                status.className = 'text-xs bg-green-600 px-2 py-0.5 rounded ml-1';
+                btn.classList.remove('bg-red-800', 'border-red-600');
+                btn.classList.add('bg-slate-800', 'border-slate-600');
+            } else {
+                icon.textContent = '🔇';
+                status.textContent = '關閉';
+                status.className = 'text-xs bg-red-600 px-2 py-0.5 rounded ml-1';
+                btn.classList.remove('bg-slate-800', 'border-slate-600');
+                btn.classList.add('bg-red-800', 'border-red-600');
+            }
+        }
 
         // 🔄 監控模式切換
         function switchMode(mode) {
@@ -432,9 +433,12 @@ function updateSoundUI() {
             document.getElementById('alertPrice').innerText = price;
             document.getElementById('alertDesc').innerText = desc;
             modal.classList.remove('hidden');
+            
+            // 🔊 修改後的聲音播放（有開關控制）
             if (soundEnabled) {
-    try { document.getElementById('alertSound').play(); } catch(e){}
-}
+                try { document.getElementById('alertSound').play(); } catch(e){}
+            }
+            
             setTimeout(() => { modal.classList.add('hidden'); }, 5000);
         }
         function closeAlert() { document.getElementById('bigOrderAlert').classList.add('hidden'); }
